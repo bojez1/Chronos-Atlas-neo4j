@@ -1,0 +1,38 @@
+# ==============================================================================
+# Chronos Atlas: Production Deployment Configuration (Neo4j)
+# ------------------------------------------------------------------------------
+# This configuration is optimized for production.
+# Usage: docker compose -f docker-compose.prod.yml up -d
+# ==============================================================================
+
+version: '3.8'
+
+services:
+  # --- 1. API Service (Chronos Atlas FastAPI) ---
+  api:
+    image: chronosatlas/api:latest # Use a pre-built image
+    container_name: chronosatlas_api_prod
+    env_file:
+      - .env.prod
+    ports:
+      - "8080:8080" # Map production port
+    depends_on:
+      - db
+    command: gunicorn main:app --workers 4 --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:8080
+    restart: always
+
+  # --- 2. Database Service (Neo4j) ---
+  db:
+    image: neo4j:5-community
+    container_name: chronosatlas_db_prod
+    env_file:
+      - .env.prod
+    volumes:
+      # Use a named volume for persistent, secure data storage
+      - neo4j_prod_data:/data
+    restart: always
+    # For production, we don't expose DB ports to the host machine.
+    # The 'api' service connects via the internal Docker network.
+
+volumes:
+  neo4j_prod_data:

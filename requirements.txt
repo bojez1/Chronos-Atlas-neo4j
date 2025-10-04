@@ -1,0 +1,21 @@
+# ==============================================
+# Chronos Atlas: Python Dependencies
+# ==============================================
+
+# --- Production Dependencies ---
+fastapi
+uvicorn[standard]
+strawberry-graphql
+neo4j                 # Official Neo4j Python driver (replaces SQLAlchemy/psycopg2)
+pydantic-settings     # For managing environment variables in FastAPI
+
+# --- ETL Dependencies ---
+SPARQLWrapper         # For querying Wikidata
+
+# --- Development & Testing Dependencies ---
+pytest
+httpx                 # For async testing of the FastAPI app
+pre-commit            # For running code quality hooks
+black                 # Code formatter
+isort                 # Import sorter
+flake8                # Linter

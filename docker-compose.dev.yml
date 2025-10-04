@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # --- 1. FastAPI Application Service ---
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: final
+    env_file:
+      - .env.dev
+    ports:
+      - "8080:8000" 
+    depends_on:
+      - db
+    # Use the shell ENTRYPOINT which was fixed in the Dockerfile
+    entrypoint: ["/bin/sh", "/usr/local/bin/entrypoint.sh"] 
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - .:/app
+    
+  # --- 2. Database Service (Neo4j) ---
+  db:
+    image: neo4j:5-community
+    container_name: chronosatlas_db_dev
+    # The DB image needs specific variables for setup (not the ones used by Python)
+    environment:
+      # FIX: This tells Neo4j to use the password defined in .env.dev 
+      NEO4J_AUTH: neo4j/chronospassword 
+      # FIX: Accept the license agreement (required for Neo4j 5.0+)
+      NEO4J_ACCEPT_LICENSE_AGREEMENT: 'yes'
+    volumes:
+      - neo4j_dev_data:/data
+    ports:
+      - "7687:7687" # Bolt protocol for the Python driver
+      - "7474:7474" # Browser access
+    restart: always
+
+volumes:
+  neo4j_dev_data:
